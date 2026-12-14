@@ -27,9 +27,9 @@ export default async function HomePage({ params }: Props) {
     <section className={styles.hero} aria-labelledby="home-heading">
       <div className={styles.heroCopy}>
         <p className={styles.eyebrow}><span className={styles.littleDot} /> {t("A LITTLE STUDIO. A SOFT SPOT FOR CATS.", "UN PICCOLO STUDIO. UN DEBOLE PER I GATTI.")}</p>
-        <h1 id="home-heading"><span>{t("Little works", "Piccole opere")}<br /> {t("of art.", "d'arte.")}</span>{" "}<em>{t("Big curl-up-and-smile energy.", "Una gran voglia di accoccolarsi e sorridere.")}</em></h1>
+        <h1 id="home-heading"><span>{t("Little works", "Piccole opere")}{locale==="ja"||locale==="zh"?null:<br />} {t("of art.", "d'arte.")}</span>{" "}<em>{t("Big curl-up-and-smile energy.", "Una gran voglia di accoccolarsi e sorridere.")}</em></h1>
         <p className={styles.heroDescription}>{t("Handmade pieces for cosy corners, thoughtful gifts, and people who notice the little things.", "Pezzi fatti a mano per angoli accoglienti, regali pieni di cura e persone che amano i piccoli dettagli.")}</p>
-        <div className={styles.heroActions}>
+        <div data-tour="welcome" className={styles.heroActions}>
           <Link href={localePath("/shop", locale)} className={styles.primaryLink}>{t("Explore the collection", "Esplora la collezione")} <span aria-hidden="true">↗</span><PawPrint className={styles.buttonPaw} /></Link>
           <a href="#featured" className={styles.scrollLink}>{t("Meet a few favourites", "Incontra i nostri preferiti")} <span aria-hidden="true">↓</span></a>
         </div>
@@ -51,7 +51,7 @@ export default async function HomePage({ params }: Props) {
     <div className={styles.welcomeLine} aria-hidden="true"><span>{t("A quiet sort of wonderful", "Una meraviglia discreta")}</span><Sparkle /><span>{t("For your favourite little corner", "Per il tuo angolino preferito")}</span><Sparkle /><span>{t("Approved with a purr", "Approvato a suon di fusa")}</span></div>
 
     <section id="featured" className={styles.featured} aria-labelledby="featured-heading">
-      <header className={styles.sectionHeader}>
+      <header data-tour="featured" className={styles.sectionHeader}>
         <div><p className={styles.eyebrow}>{t("A FEW FAMILIAR FACES", "QUALCHE MUSO FAMILIARE")} <span className={styles.collectionCount}>01—04</span></p><h2 id="featured-heading">{t("Small pieces.", "Piccoli pezzi.")}<br /><em>{t("Quite the characters.", "Personalità da vendere.")}</em></h2></div>
         <div className={styles.collectionIntro}><p>{t("A quiet little companion. A playful silhouette. A face that makes you smile. There’s a little personality here with your name on it.", "Un piccolo compagno discreto. Una sagoma giocosa. Un musetto che ti fa sorridere. Qui c'è una piccola personalità che aspetta proprio te.")}</p><Link href={localePath("/shop", locale)} className={styles.textLink}>{t("View all pieces", "Scopri tutti i pezzi")} <span aria-hidden="true">↗</span></Link></div>
       </header>

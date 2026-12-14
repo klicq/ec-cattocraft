@@ -14,3 +14,15 @@ yarn-error.log*
 .DS_Store
 raw_assets/
 docs/performance-artifacts/
+
+# Local tools, build outputs and credentials
+.wrangler/
+.dev.vars*
+.taste-skill/
+playwright-report/
+test-results/
+qa/
+review/
+.audit/
+.verify.mjs
+dist/

@@ -1,16 +1,17 @@
 {
-  "name": "catartsire",
+  "name": "ec-cattocraft",
   "version": "1.0.0",
   "description": "A handmade art catalog with a resident cat and an enquiry-based cart.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/normalize-export.mjs",
+    "start": "wrangler dev --local --ip 127.0.0.1 --port 3000",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test:cart": "node --experimental-strip-types --test tests/cart.test.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check:production": "node scripts/check-production.mjs"
+    "check:production": "node scripts/check-static.mjs",
+    "check:server": "node scripts/check-production.mjs"
   },
   "dependencies": {
     "next": "~16.3.8",
@@ -23,7 +24,8 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "~16.3.8",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "4.173.1"
   },
   "private": true
 }

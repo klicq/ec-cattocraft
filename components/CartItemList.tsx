@@ -14,7 +14,7 @@ export default function CartItemList({ items, catalog, onRemove, onUpdateQuantit
 }) {
   const locale = useLocale();
   const t = (en: string, it: string) => text(locale, en, it);
-  return <ul className={styles.items} data-compact={compact}>{items.map((item) => {
+  return <ul data-tour={compact ? undefined : "selection"} className={styles.items} data-compact={compact}>{items.map((item) => {
     const product = catalog.find(({ id }) => id === item.productId);
     if (!product) return null;
     const key = lineKey(item);
@@ -30,7 +30,7 @@ export default function CartItemList({ items, catalog, onRemove, onUpdateQuantit
         <p className={styles.options}>{optionsLabel}</p>
         <p className={styles.price}>{price}{item.price.status !== "on-enquiry" && t(" each", " ciascuno")}</p>
         {item.notes && <p className={styles.notes}><span>{t("For the maker:", "Per chi crea:")}</span> {item.notes}</p>}
-        <div className={styles.actions}>
+        <div data-tour="edit" className={styles.actions}>
           <div className={styles.quantity} role="group" aria-label={t(`Quantity for ${title}, ${optionsLabel}`, `Quantità di ${title}, ${optionsLabel}`)}>
             <button type="button" onClick={() => onUpdateQuantity(key, item.quantity - 1)} disabled={item.quantity <= 1} aria-label={t(`Decrease quantity of ${title}`, `Riduci la quantità di ${title}`)}>−</button>
             <output aria-label={t("Quantity", "Quantità")}>{item.quantity}</output>

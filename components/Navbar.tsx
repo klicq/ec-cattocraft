@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { localePath, text } from "@/lib/locale";
 import { useLocale } from "./LocaleContext";
 import LanguageSwitcher from "./LanguageSwitcher";
-import LanguageFlag from "./LanguageFlag";
+
 import { BasketIcon, CatSeal, Sparkle } from "./StudioMarks";
 import { navigationLinks } from "./navigation";
 import styles from "./Navbar.module.css";
@@ -61,8 +61,8 @@ export default function Navbar() {
         </nav>
 
         <div className={styles.actions}>
-          <Suspense fallback={<span className={styles.languagePlaceholder} aria-hidden="true"><LanguageFlag locale={locale} className={styles.languageFlag} /><span className={styles.languageName}>{locale === "it" ? "Italiano" : "English"}</span></span>}><LanguageSwitcher /></Suspense>
-          <button type="button" className={styles.cart} aria-haspopup="dialog" aria-label={text(locale, `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`, `Selezione, ${cartCount} ${cartCount === 1 ? "creazione" : "creazioni"}`)} onClick={() => { setOpenPath(null); openCart(); }}>
+          <LanguageSwitcher />
+          <button type="button" data-tour="drawer" className={styles.cart} aria-haspopup="dialog" aria-label={text(locale, `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`, `Selezione, ${cartCount} ${cartCount === 1 ? "creazione" : "creazioni"}`)} onClick={() => { setOpenPath(null); openCart(); }}>
             <BasketIcon />
             <span>{text(locale, "Cart", "Selezione")}</span>
             <span key={additionCount} className={`${styles.cartCount} ${additionCount > 0 ? styles.cartCountAdded : ""}`}>{cartCount}</span>

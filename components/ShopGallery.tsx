@@ -1,3 +1,6 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { ProductCardData } from "@/lib/products";
 import { localePath, tagName, text, type Locale } from "@/lib/locale";
@@ -49,7 +52,7 @@ export function ShopGalleryView({ locale = "en", products, category = "all", col
 
   return (
     <section id="collection" className={styles.gallery} aria-label={text(locale, "The art collection", "La collezione d’arte")}>
-      <div className={styles.toolbar}>
+      <div data-tour="collection" className={styles.toolbar}>
         <nav className={styles.filters} aria-label={text(locale, "Choose a collection", "Scegli una collezione")}>
           <Link href={galleryUrl({ collection: "all" })} prefetch={false} className={styles.filter} aria-current={activeCollection === "all" ? "true" : undefined}>
             {text(locale, "All little loves", "Tutte le piccole meraviglie")}<span>{String(collectionCounts.length).padStart(2, "0")}</span>
@@ -66,12 +69,12 @@ export function ShopGalleryView({ locale = "en", products, category = "all", col
       <div className={styles.discovery}>
         <details className={styles.moods} open={activeMood !== "all"}>
           <summary><span>{text(locale, "Find your kind of company", "Trova la compagnia che fa per te")}</span><span className={styles.moodSummary}>{selectedMood ? tagName(selectedMood.name, locale) : text(locale, "Browse by personality", "Esplora per personalità")} <span aria-hidden="true">+</span></span></summary>
-          <nav className={styles.moodChips} aria-label={text(locale, "Choose a personality", "Scegli una personalità")}>
+          <nav data-tour={activeMood === "nap-committee" ? "mood" : undefined} className={styles.moodChips} aria-label={text(locale, "Choose a personality", "Scegli una personalità")}>
             <Link href={galleryUrl({ mood: "all" })} prefetch={false} aria-current={activeMood === "all" ? "true" : undefined}>{text(locale, "Every personality", "Tutte le personalità")} <span>{collectionProducts.length}</span></Link>
             {CATALOG_MOODS.map(({ id, name }) => <Link key={id} href={galleryUrl({ mood: id })} prefetch={false} aria-current={activeMood === id ? "true" : undefined}>{tagName(name, locale)} <span>{collectionProducts.filter((product) => product.tags.includes(name)).length}</span></Link>)}
           </nav>
         </details>
-        {hasFilters && <div className={styles.filterNote}>
+        {hasFilters && <div data-tour="category" className={styles.filterNote}>
           <p>{selectedCategory ? <>{text(locale, "A particular shape:", "Una forma particolare:")} <span>{selectedCategory.name}</span>. <Link href={galleryUrl({ category: "all" })} prefetch={false}>{text(locale, "Show every shape", "Mostra tutte le forme")}</Link></> : text(locale, "A little collection, just your kind.", "Una piccola collezione che ti somiglia.")}</p>
           <Link href={localePath("/shop#collection", locale)} prefetch={false} className={styles.clearFilters}>{text(locale, "See all little loves", "Scopri tutte le piccole meraviglie")} ↗</Link>
         </div>}
@@ -86,7 +89,7 @@ export function ShopGalleryView({ locale = "en", products, category = "all", col
         <Link href={localePath("/shop#collection", locale)} prefetch={false}>{text(locale, "Meet all the little loves", "Conosci tutte le piccole meraviglie")} <span aria-hidden="true">↗</span></Link>
       </div>}
 
-      {pageCount > 1 && <nav className={styles.pagination} aria-label={text(locale, "Collection pages", "Pagine della collezione")}>
+      {pageCount > 1 && <nav data-tour="pages" className={styles.pagination} aria-label={text(locale, "Collection pages", "Pagine della collezione")}>
         {currentPage > 1 ? <Link href={galleryUrl({ page: currentPage - 1 })} prefetch={false} className={styles.pageDirection}>← {text(locale, "Previous", "Precedente")}</Link> : <span className={styles.pageDirection} aria-disabled="true">← {text(locale, "Previous", "Precedente")}</span>}
         <ol className={styles.pageNumbers}>
           {pagination.map((number, index) => <li key={number ?? `gap-${index}`}>{number === null ? <span className={styles.ellipsis} aria-hidden="true">…</span> : <Link href={galleryUrl({ page: number })} prefetch={false} aria-label={text(locale, `Page ${number}`, `Pagina ${number}`)} aria-current={number === currentPage ? "page" : undefined}>{number}</Link>}</li>)}
@@ -99,5 +102,7 @@ export function ShopGalleryView({ locale = "en", products, category = "all", col
 }
 
 export default function ShopGallery(props: GalleryProps) {
-  return <ShopGalleryView {...props} />;
+  const query = useSearchParams();
+  const value = (key: string) => query.getAll(key).length === 1 ? query.get(key) ?? undefined : undefined;
+  return <ShopGalleryView {...props} category={value("category")} collection={value("collection")} mood={value("mood")} page={value("page")} />;
 }

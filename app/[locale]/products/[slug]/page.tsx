@@ -7,7 +7,7 @@ import ProductCard from "@/components/ProductCard";
 import { CatSeal, Sparkle } from "@/components/StudioMarks";
 import { getProduct, getProducts, getProductCards } from "@/lib/products";
 import { CATALOG_COLLECTIONS, CATALOG_MOODS } from "@/lib/catalog-tags";
-import { asLocale, localePath, pageAlternates, text } from "@/lib/locale";
+import { languages,asLocale, localePath, pageAlternates, text } from "@/lib/locale";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: pageAlternates("/products/" + product.slug, locale),
     openGraph: {
       title: product.name + " | CattoCraft", description: product.shortDescription,
-      locale: locale === "it" ? "it_IT" : "en_GB", alternateLocale: [locale === "it" ? "en_GB" : "it_IT"],
+      locale: languages.find(l=>l.code===locale)?.social, alternateLocale: languages.filter(l=>l.code!==locale).map(l=>l.social),
       images: product.images.map(({ src, width, height, alt }) => ({ url: src, width, height, alt })),
     },
   };
@@ -40,10 +40,10 @@ export default async function ProductPage({ params }: Props) {
   const ready = product.availability === "ready-to-ship";
   const availability = ready ? text(locale, "Ready to ship", "Pronto per la spedizione") : product.availability === "sold" ? text(locale, "Sold", "Già adottato") : product.availability === "made-to-order" ? text(locale, "Made to order", "Realizzato su richiesta") : text(locale, "Availability on enquiry", "Disponibilità su richiesta");
   const dimensions = product.dimensions;
-  const format = (value: number) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "en-GB", { maximumFractionDigits: 1 }).format(value);
+  const format = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
   const size = dimensions ? locale === "it"
     ? "Circa " + [dimensions.length, dimensions.width, dimensions.height].map(value => format(value * 2.54)).join(" × ") + " cm (lunghezza × larghezza × altezza)"
-    : "Approx. " + format(dimensions.length) + "″ L × " + format(dimensions.width) + "″ W × " + format(dimensions.height) + "″ H" : text(locale, "Measurements shared with your enquiry.", "Misure condivise con la tua richiesta.");
+    : text(locale,"Approx.","Circa")+" " + format(dimensions.length) + "″ L × " + format(dimensions.width) + "″ W × " + format(dimensions.height) + "″ H" : text(locale, "Measurements shared with your enquiry.", "Misure condivise con la tua richiesta.");
   const otherCards = getProductCards(undefined, locale).filter(({ id }) => id !== product.id);
   const rank = (piece: (typeof otherCards)[number]) => Number(piece.tags[0] !== product.tags[0]) * 2 + Number(piece.category.id !== product.category.id);
   const related = otherCards.sort((a, b) => rank(a) - rank(b)).slice(0, 3);
@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: Props) {
         <div className={styles.eyebrow}><span>{tagLabels[0]} / {text(locale, "THE FELINE EDIT", "L’EDIZIONE FELINA")}</span><span>N° {number}</span></div>
         <h1 id="product-title">{product.name}</h1>
         <p className={styles.personality}>{product.shortDescription}</p>
-        <ul className={styles.personalityTags} aria-label={text(locale, "This piece’s personality", "La personalità di questa creazione")}>
+        <ul data-tour="tags" className={styles.personalityTags} aria-label={text(locale, "This piece’s personality", "La personalità di questa creazione")}>
           {product.tags.map((tag, index) => {
             const collection = CATALOG_COLLECTIONS.find(entry => entry.tag === tag);
             const mood = CATALOG_MOODS.find(entry => entry.name === tag);
@@ -69,7 +69,7 @@ export default async function ProductPage({ params }: Props) {
             return <li key={tag}>{href ? <Link href={localePath(href, locale)} prefetch={false}>{tagLabels[index]}</Link> : <span>{tagLabels[index]}</span>}</li>;
           })}
         </ul>
-        <div className={styles.priceRow}><p>{text(locale, "Price on enquiry", "Prezzo su richiesta")}</p><span className={styles.availability} data-ready={ready}><span aria-hidden="true" />{availability}</span></div>
+        <div data-tour="price" className={styles.priceRow}><p>{text(locale, "Price on enquiry", "Prezzo su richiesta")}</p><span className={styles.availability} data-ready={ready}><span aria-hidden="true" />{availability}</span></div>
         <p className={styles.priceNote}>{text(locale, "A small piece. A personal conversation.", "Una piccola creazione. Una conversazione personale.")}</p>
         <ProductPurchase key={product.id} product={purchaseProduct} />
         <div className={styles.studioPromise}><CatSeal /><p>{text(locale, "Chosen with a smile.", "Scelto con un sorriso.")}<br /><em>{text(locale, "Sent with a little studio love.", "Spedito con un po’ d’amore dal laboratorio.")}</em></p></div>
@@ -86,13 +86,13 @@ export default async function ProductPage({ params }: Props) {
         <p className={styles.sectionLabel}>{text(locale, "THE LOVELY LITTLE DETAILS", "I PICCOLI DETTAGLI CHE CONTANO")}</p>
         <dl>
           <div><dt>{text(locale, "Made of", "Materiale")}</dt><dd>{product.materials.join(" · ")}</dd></div>
-          <div><dt>{text(locale, "Approximate size", "Misure indicative")}</dt><dd>{size}
+          <div data-tour="facts"><dt>{text(locale, "Approximate size", "Misure indicative")}</dt><dd>{size}
             {locale === "it" && dimensions && <span>{[dimensions.length, dimensions.width, dimensions.height].map(format).join(" × ")} pollici, circa.</span>}
             <span>{text(locale, "An indicative miniature-size guide; final measurements are confirmed with your enquiry.", "Una guida indicativa alle dimensioni della miniatura; le misure finali vengono confermate con la tua richiesta.")}</span>
             <span>{text(locale, "Tell us about the spot you have in mind.", "Raccontaci dell’angolo che hai in mente.")}</span>
           </dd></div>
           <div><dt>{text(locale, "In the box", "Cosa riceverai")}</dt><dd>{product.included.join(". ")}</dd></div>
-          <div><dt>{text(locale, "Preparation", "Preparazione")}</dt><dd>{product.leadTime}</dd></div>
+          <div data-tour="care"><dt>{text(locale, "Preparation", "Preparazione")}</dt><dd>{product.leadTime}</dd></div>
           <div><dt>{text(locale, "Make it yours", "Rendilo tuo")}</dt><dd>{product.customization.notes}</dd></div>
           <div><dt>{text(locale, "A little care", "Un po’ di cura")}</dt><dd>{product.care}</dd></div>
         </dl>
@@ -109,7 +109,7 @@ export default async function ProductPage({ params }: Props) {
       </div>
     </section>
     <section className={styles.related} aria-labelledby="related-heading">
-      <div className={styles.relatedHeading}><div><p className={styles.sectionLabel}>{text(locale, "GOOD THINGS COME IN LITTLE GROUPS", "LE COSE BELLE STANNO IN COMPAGNIA")}</p><h2 id="related-heading">{text(locale, "Rather lovely company.", "Una compagnia deliziosa.")}</h2></div><Link href={localePath("/shop", locale)}>{text(locale, "Meet the whole collection", "Conosci tutta la collezione")} <span aria-hidden="true">↗</span></Link></div>
+      <div data-tour="related" className={styles.relatedHeading}><div><p className={styles.sectionLabel}>{text(locale, "GOOD THINGS COME IN LITTLE GROUPS", "LE COSE BELLE STANNO IN COMPAGNIA")}</p><h2 id="related-heading">{text(locale, "Rather lovely company.", "Una compagnia deliziosa.")}</h2></div><Link href={localePath("/shop", locale)}>{text(locale, "Meet the whole collection", "Conosci tutta la collezione")} <span aria-hidden="true">↗</span></Link></div>
       <div className={styles.relatedGrid}>{related.map(piece => <ProductCard key={piece.id} product={piece} locale={locale} />)}</div>
     </section>
   </div>;

@@ -110,7 +110,7 @@ export default function ProductGallery({ images, name, note, modelSlot }: {
         <div className={styles.stageHeader}><span>{t("THE STUDIO / UP CLOSE", "LO STUDIO / DA VICINO")}</span><Sparkle /></div>
         <div className={styles.media}>
           {mode === "model" && modelSlot ? modelSlot : active ? (
-            <button ref={trigger} type="button" className={styles.photoButton} aria-label={t(`Inspect ${name} in a larger photograph`, `Guarda ${name} in una fotografia più grande`)} aria-haspopup="dialog" onClick={() => setZoomOpen(true)}>
+            <button data-tour="photo" ref={trigger} type="button" className={styles.photoButton} aria-label={t(`Inspect ${name} in a larger photograph`, `Guarda ${name} in una fotografia più grande`)} aria-haspopup="dialog" onClick={() => setZoomOpen(true)}>
               <Image key={active.src} src={active.src} alt={active.alt} width={active.width} height={active.height} quality={85}
                 placeholder={active.blurDataURL ? "blur" : "empty"} blurDataURL={active.blurDataURL}
                 sizes="(max-width: 760px) min(82vw, 260px), (max-width: 1400px) 40vw, 520px" loading="eager" fetchPriority="high" className={styles.photo} />

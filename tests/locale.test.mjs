@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { localePath, pageAlternates, text, translateError } from "../lib/locale.ts";
+import { languages, localePath, pageAlternates, text, translateError } from "../lib/locale.ts";
 import { cartReducer, initialCartState, restoreCart, serializeCart } from "../lib/cart.ts";
 
 const products = JSON.parse(await readFile(new URL("../data/products.json", import.meta.url), "utf8"));
@@ -28,7 +28,7 @@ test("locale links preserve query strings, anchors and old English addresses", (
   assert.equal(localePath("#details", "it"), "#details");
   assert.equal(localePath("https://example.com", "it"), "https://example.com");
   assert.equal(localePath("//example.com", "it"), "//example.com");
-  assert.deepEqual(pageAlternates("/shop", "it"), { canonical: "/it/shop", languages: { en: "/shop", it: "/it/shop", "x-default": "/shop" } });
+  assert.deepEqual(pageAlternates("/shop", "it"), { canonical: "/it/shop", languages: { ...Object.fromEntries(languages.map(({code})=>[code,code==="en"?"/shop":"/"+code+"/shop"])), "x-default": "/shop" } });
 });
 
 test("language changes refresh cart labels without losing quantities, notes or stable identity", () => {

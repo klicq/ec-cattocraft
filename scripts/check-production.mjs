@@ -54,10 +54,10 @@ for (const route of routes) {
   pages.push({ route, locale, status: first.status, firstHeadersMs: +first.headersMs.toFixed(2), medianHeadersMs: +median(samples.map(sample => sample.headersMs)).toFixed(2), medianTotalMs: +median(samples.map(sample => sample.totalMs)).toFixed(2), transferBytes: first.transferBytes, decodedBytes: first.decodedBytes, contentEncoding: first.headers['content-encoding'] || 'identity', initialScripts: [...new Set(modernScripts.flatMap(tag => [...tag.matchAll(/\bsrc="([^"]+)"/g)].map(match => match[1])))] });
 }
 let verifiedProductRoutes = 0;
-for (const product of catalog) for (const prefix of ['', '/it']) {
+for (const product of catalog) for (const prefix of ['', '/it','/fr','/de','/es','/pt','/nl','/zh','/ja','/ru','/fil','/sv']) {
   const response = await request(prefix + '/products/' + product.slug);
   assert.equal(response.status, 200, product.id + prefix);
-  assert.ok(response.body.includes(`<html lang="${prefix ? 'it' : 'en'}"`), product.id + ': language');
+  assert.ok(response.body.includes(`<html lang="${prefix ? prefix.slice(1) : 'en'}"`), product.id + ': language');
   verifiedProductRoutes++;
 }
 const pagination = [];
@@ -75,14 +75,15 @@ for (const [id, tag] of [['paintbox-purrs', 'Paintbox Purrs'], ['purr-in-one-hue
     const response = await request(prefix + '/shop?collection=' + id);
     const cards = [...response.body.matchAll(/aria-labelledby="piece-\d+-name"/g)].length;
     assert.equal(cards, Math.min(24, expected), `${prefix}: ${id}`);
-    collections.push({ locale: prefix ? 'it' : 'en', id, matchingProducts: expected, firstPageCards: cards });
+    collections.push({ locale: prefix ? prefix.slice(1) : 'en', id, matchingProducts: expected, firstPageCards: cards });
   }
 }
 const redirect = await request('/en/shop?collection=purr-in-one-hue');
 assert.equal(redirect.status, 308);
 assert.equal(redirect.headers.location, '/shop?collection=purr-in-one-hue');
 assert.equal((await request('/products/unknown-piece')).status, 404);
-assert.equal((await request('/fr')).status, 404);
+assert.equal((await request('/fr')).status, 200);
+assert.equal((await request('/zz')).status, 404);
 const robots = await request('/robots.txt');
 const sitemap = await request('/sitemap.xml');
 assert.equal(sitemap.status, 200);

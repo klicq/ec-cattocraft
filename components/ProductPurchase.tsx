@@ -50,7 +50,7 @@ export default function ProductPurchase({ product }: { product: PurchaseProduct 
         {option.values.length > 1 && <p className={styles.optionNote}>{t(`Photographed in ${option.values[0].label.toLowerCase()}. Other finishes are confirmed with your enquiry.`, `Fotografato nella finitura ${option.values[0].label.toLowerCase()}. Confermeremo le altre finiture insieme alla tua richiesta.`)}</p>}
       </fieldset>)}
 
-      <div className={styles.actionRow}>
+      <div data-tour="quantity" className={styles.actionRow}>
         <div className={styles.quantityGroup}>
           <label htmlFor={`quantity-${product.id}`}>{t("Quantity", "Quantità")}</label>
           <div className={styles.quantity}>
@@ -71,7 +71,7 @@ export default function ProductPurchase({ product }: { product: PurchaseProduct 
       </div>
       {storageWarning && <p className={styles.error} role="status">{translateError(storageWarning, locale)}</p>}
       {error && <p className={styles.error} role="alert">{error} <button type="button" onClick={openCart}>{t("View cart", "Vedi il carrello")}</button></p>}
-      {!sold && <details className={styles.notes}>
+      {!sold && <details data-tour="maker" className={styles.notes}>
         <summary>{t("A note for the maker", "Un messaggio per chi crea")} <span>{t("optional +", "facoltativo +")}</span></summary>
         <label htmlFor={`notes-${product.id}`}>{t("A special detail, a gift, a curious question?", "Un dettaglio speciale, un regalo, una piccola curiosità?")}</label>
         <textarea id={`notes-${product.id}`} rows={3} maxLength={500} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("Tell us what you have in mind…", "Raccontaci cosa hai in mente…")} />

@@ -1,16 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: { qualities: [75, 85] },
-  async headers() {
-    return [{
-      source: "/art/products/:asset*",
-      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-    }];
-  },
-  async redirects() {
-    return [{ source: "/en/:path*", destination: "/:path*", permanent: true }];
-  },
+  output: "export",
+  images: { unoptimized: true, qualities: [75, 85] },
+  poweredByHeader: false,
+  devIndicators: false,
+  // Match the two available Workers Builds vCPUs during the large multilingual export.
+  experimental: { cpus: 2 },
 };
 
 export default nextConfig;

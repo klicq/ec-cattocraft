@@ -1,18 +1,105 @@
-export type Locale = "en" | "it";
-export function isLocale(value: string): value is Locale { return value === "en" || value === "it"; }
-export function asLocale(value: string): Locale { return value === "it" ? "it" : "en"; }
-export function text(locale: Locale, english: string, italian: string) { return locale === "it" ? italian : english; }
-
-export function localePath(href: string, locale: Locale): string {
-  if (!href.startsWith("/") || href.startsWith("//")) return href;
-  const stripped = href.replace(/^\/(?:en|it)(?=\/|[?#]|$)/, "") || "/";
-  const bare = /^[?#]/.test(stripped) ? `/${stripped}` : stripped;
-  if (locale === "en") return bare;
-  return bare === "/" ? "/it" : bare.startsWith("/?") || bare.startsWith("/#") ? `/it${bare.slice(1)}` : `/it${bare}`;
+import dictionaries from './translations.json' with {type:'json'};
+export const languages = [
+  {
+    "code": "en",
+    "name": "English",
+    "label": "Change language",
+    "social": "en_GB"
+  },
+  {
+    "code": "it",
+    "name": "Italiano",
+    "label": "Cambia lingua",
+    "social": "it_IT"
+  },
+  {
+    "code": "fr",
+    "name": "Français",
+    "label": "Changer de langue",
+    "social": "fr_FR"
+  },
+  {
+    "code": "pt",
+    "name": "Português",
+    "label": "Mudar idioma",
+    "social": "pt_PT"
+  },
+  {
+    "code": "es",
+    "name": "Español",
+    "label": "Cambiar idioma",
+    "social": "es_ES"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch",
+    "label": "Sprache ändern",
+    "social": "de_DE"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "label": "Taal wijzigen",
+    "social": "nl_NL"
+  },
+  {
+    "code": "zh",
+    "name": "简体中文",
+    "label": "切换语言",
+    "social": "zh_CN"
+  },
+  {
+    "code": "ja",
+    "name": "日本語",
+    "label": "言語を変更",
+    "social": "ja_JP"
+  },
+  {
+    "code": "ru",
+    "name": "Русский",
+    "label": "Изменить язык",
+    "social": "ru_RU"
+  },
+  {
+    "code": "fil",
+    "name": "Filipino",
+    "label": "Palitan ang wika",
+    "social": "fil_PH"
+  },
+  {
+    "code": "sv",
+    "name": "Svenska",
+    "label": "Byt språk",
+    "social": "sv_SE"
+  }
+] as const;
+export type Language = (typeof languages)[number]['code'];
+export function isLanguage(value: unknown): value is Language {
+  return languages.some(l => l.code === value);
+}
+export function safeLanguage(value: unknown): Language {
+  return isLanguage(value) ? value : value === 'Italiano' ? 'it' : 'en';
 }
 
+export type Locale = Language;
+export const isLocale = isLanguage;
+export const asLocale = safeLanguage;
+const messages:Partial<Record<Locale,Record<string,string>>> = dictionaries;
+export function text(locale: Locale, english: string, italian: string) {
+  if(locale==='it')return italian;
+  const value = messages[locale]?.[english.trim()];
+  return typeof value==='string'?english.replace(english.trim(),()=>value):english;
+}
+export function localePath(href: string, locale: Locale): string {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const segment = href.slice(1).split(/[/?#]/)[0];
+  const stripped = isLocale(segment) ? href.slice(1+segment.length) || "/" : href;
+  const bare = /^[?#]/.test(stripped) ? '/'+stripped : stripped;
+  if (locale === "en") return bare;
+  return '/'+locale+(bare==="/" ? "" : /^\/[?#]/.test(bare)?bare.slice(1):bare);
+}
 export function pageAlternates(path: string, locale: Locale = "en") {
-  return { canonical: localePath(path, locale), languages: { en: localePath(path, "en"), it: localePath(path, "it"), "x-default": localePath(path, "en") } };
+  return { canonical: localePath(path, locale), languages: { ...Object.fromEntries(languages.map(({code})=>[code,localePath(path,code)])), "x-default": localePath(path, "en") } };
 }
 
 const italianTags: Record<string, string> = {
@@ -22,7 +109,7 @@ const italianTags: Record<string, string> = {
   "Treasure keepers": "Custodi dei tesori", "Stretch club": "Club degli stiracchiamenti",
   "Cosy gatherings": "Coccole in compagnia", "Good-luck greeters": "Benvenuti portafortuna",
 };
-export function tagName(tag: string, locale: Locale) { return locale === "it" ? italianTags[tag] ?? tag : tag; }
+export function tagName(tag: string, locale: Locale) { return text(locale,tag,italianTags[tag]??tag); }
 
 const italianErrors: Record<string, string> = {
   "Let us know what to call you.": "Dicci come ti chiami.",
@@ -44,4 +131,4 @@ const italianErrors: Record<string, string> = {
   "Choose today or a future date. We’ll confirm what is possible.": "Scegli oggi o una data futura. Ti confermeremo cosa è possibile.",
   "Your browser couldn’t save this basket. Keep this tab open to retain your selections.": "Il browser non ha potuto salvare la selezione. Tieni aperta questa scheda per conservarla.",
 };
-export function translateError(message: string, locale: Locale) { return locale === "it" ? italianErrors[message] ?? message : message; }
+export function translateError(message: string, locale: Locale) { return text(locale,message,italianErrors[message]??message); }

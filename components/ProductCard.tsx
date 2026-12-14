@@ -33,7 +33,7 @@ export default function ProductCard({ product, priority = false, headingLevel = 
           <span className={styles.viewPiece} aria-hidden="true">{text(locale, "Meet this little one", "Conosci questa piccola meraviglia")} <span>↗</span></span>
         </div>
 
-        <div className={styles.caption}>
+        <div data-tour={product.slug === "marmalade-siesta" ? "piece" : undefined} className={styles.caption}>
           {product.tags[0] && <span className={styles.collectionTag} data-collection={product.tags[0]}>{product.tagLabels[0]}</span>}
           <div className={styles.meta}>
             <span>{product.tagLabels[1] ?? text(locale, "Little studio companion", "Piccola compagnia d’arte")}</span>

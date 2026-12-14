@@ -45,10 +45,13 @@ export default function EnquiryExperience() {
   const locale = useLocale();
   const t = (en: string, it: string) => text(locale, en, it);
   const localizedFields = fields.map((field) => ({ ...field, label: t(field.label, italianFields[field.id].label), placeholder: field.placeholder ? t(field.placeholder, italianFields[field.id].placeholder ?? field.placeholder) : undefined, helper: field.helper ? t(field.helper, italianFields[field.id].helper ?? field.helper) : undefined }));
-  const { items, catalog, ready, storageWarning, updateQuantity, removeItem } = useCart();
+  const { tourTarget, items, catalog, ready, storageWarning, updateQuantity, removeItem } = useCart();
   const [details, setDetails] = useState<EnquiryFields>(emptyEnquiryFields);
   const [errors, setErrors] = useState<EnquiryErrors>({});
-  const [preview, setPreview] = useState<EnquiryPayload | null>(null);
+  const [formPreview, setPreview] = useState<EnquiryPayload | null>(null);
+  const preview = tourTarget === "reference" && items.length
+    ? buildEnquiryPayload({ ...emptyEnquiryFields, name: "Alex", email: "alex@example.test", country: "Italia", cityRegion: "Milano" }, items, "CATTO-DEMO", "2026-01-01T00:00:00Z")
+    : tourTarget ? null : formPreview;
   const submitted = useRef(false);
   const moveFocus = useRef(false);
   const formHeading = useRef<HTMLHeadingElement>(null);
@@ -80,8 +83,6 @@ export default function EnquiryExperience() {
     }
     const payload = { ...buildEnquiryPayload(details, items, makeReference(), new Date().toISOString()), locale };
     submitted.current = true;
-    // Mock submission: keep the complete itemized payload ready for later delivery integration.
-    if (process.env.NODE_ENV === "development") console.log("CattoCraft mock enquiry", payload);
     moveFocus.current = true;
     setPreview(payload);
   }
@@ -109,8 +110,8 @@ export default function EnquiryExperience() {
       <div className={styles.previewCopy}>
         <p className={styles.eyebrow}>{t("A NOTE FROM THE STUDIO CAT", "UN MESSAGGIO DAL GATTO DELLO STUDIO")}</p>
         <h2 id="enquiry-preview-heading" ref={previewHeading} tabIndex={-1}>{t("All tucked into", "Tutto custodito in")} <em>{t("an envelope.", "una busta.")}</em></h2>
-        <p><strong>{t("Thank you. Your enquiry is in our paws.", "Grazie. La tua richiesta è nelle nostre zampette.")}</strong> {t("We’ll be in touch by email to talk through your chosen pieces, availability, and a quote made just for you. Until then, keep a little room for something lovely.", "Ti scriveremo via email per parlare dei pezzi scelti, della disponibilità e di un preventivo su misura. Nel frattempo, lascia un piccolo spazio a qualcosa di bello.")}</p>
-        <dl><div><dt>{t("Your enquiry reference", "Il riferimento della tua richiesta")}</dt><dd>{preview.reference}</dd></div><div><dt>{t("We’ll write to", "Ti scriveremo a")}</dt><dd>{preview.customer.email}</dd></div>{preview.customer.phone && <div><dt>{t("Your phone", "Il tuo telefono")}</dt><dd>{preview.customer.phone}</dd></div>}<div><dt>{t("Selected pieces", "Articoli scelti")}</dt><dd>{preview.summary.quantity}</dd></div></dl>
+        <p role="status"><strong>{t("Preview only. Nothing was sent.", "È solo un’anteprima. Non è stato inviato nulla.")}</strong></p>
+        <dl data-tour="reference"><div><dt>{t("Your enquiry reference", "Il riferimento della tua richiesta")}</dt><dd>{preview.reference}</dd></div><div><dt>{t("Email in this preview", "Email di esempio")}</dt><dd>{preview.customer.email}</dd></div>{preview.customer.phone && <div><dt>{t("Your phone", "Il tuo telefono")}</dt><dd>{preview.customer.phone}</dd></div>}<div><dt>{t("Selected pieces", "Articoli scelti")}</dt><dd>{preview.summary.quantity}</dd></div></dl>
         <div className={styles.previewActions}>
           <button type="button" onClick={editNote} className={styles.primaryAction}>{t("Edit your note", "Modifica il messaggio")} <span aria-hidden="true">↗</span></button>
           <Link href={localePath("/shop", locale)} className={styles.textLink}>{t("Keep browsing", "Continua a esplorare")}</Link>
@@ -124,11 +125,12 @@ export default function EnquiryExperience() {
           {!ready ? <p className={styles.loading} role="status">{t("Waking up your basket…", "Il tuo cestino si sta svegliando…")}</p> : items.length === 0 ? <EmptyCart /> : <>
             <p className={styles.reviewIntro}>{t("A final peek at the pieces that caught your eye. Adjust anything before you write to us.", "Un ultimo sguardo agli articoli che ti hanno conquistato. Puoi modificare tutto prima di scriverci.")}</p>
             <CartItemList items={items} catalog={catalog} onRemove={removeItem} onUpdateQuantity={updateQuantity} />
-            <div className={styles.estimate}>
+            <div data-tour="estimate" className={styles.estimate}>
               <div><span>{summary.totals.length > 0 ? t("Estimated item subtotal", "Subtotale stimato degli articoli") : t(`${summary.quantity} ${summary.quantity === 1 ? "piece" : "pieces"} in your note`, `${summary.quantity} ${summary.quantity === 1 ? "articolo" : "articoli"} nel tuo messaggio`)}</span><span>{summary.totals.length === 0 ? t("Prices confirmed personally", "Prezzi concordati personalmente") : summary.totals.map((total) => `${total.startingFrom ? t("From ", "Da ") : ""}${new Intl.NumberFormat(locale, { style: "currency", currency: total.currency }).format(total.amount)}`).join(" + ")}</span></div>
               {summary.unquotedQuantity > 0 && <p>{t(`${summary.unquotedQuantity} ${summary.unquotedQuantity === 1 ? "piece will" : "pieces will"} receive a personal quote. We’ll share the complete pricing with you.`, `Per ${summary.unquotedQuantity} ${summary.unquotedQuantity === 1 ? "articolo" : "articoli"} prepareremo un preventivo su misura. Ti comunicheremo tutti i prezzi.`)}</p>}
               <p>{t("Your quote will bring together your chosen pieces, delivery, and any agreed custom details, with personal guidance from our team.", "Il preventivo comprenderà gli articoli scelti, la consegna e le personalizzazioni concordate, con l’attenzione personale del nostro team.")}</p>
             </div>
+            <DemoCheckout key={JSON.stringify(items)} />
             <Link href={localePath("/shop", locale)} className={styles.addMore}>← {t("Find another little treasure", "Trova un altro piccolo tesoro")}</Link>
           </>}
           {storageWarning && <p role="status" className={styles.warning}>{translateError(storageWarning, locale)}</p>}
@@ -137,9 +139,9 @@ export default function EnquiryExperience() {
         <section className={styles.formPanel} aria-labelledby="form-heading">
           <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>02 / {t("A NOTE FROM YOU", "UN TUO MESSAGGIO")}</p><h2 id="form-heading" ref={formHeading} tabIndex={-1}>{t("Tell us", "Raccontaci")} <em>{t("a little.", "qualcosa di te.")}</em></h2></div><span className={styles.formPaw}><PawPrint /></span></div>
           <p className={styles.formIntro}>{t("Share a few details about yourself and your plans. We’ll give your collection personal attention and prepare a quote around what matters to you.", "Raccontaci qualcosa di te e dei tuoi progetti. Dedicheremo alla tua collezione un’attenzione personale e prepareremo un preventivo intorno a ciò che conta per te.")}</p>
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit} autoComplete="off" noValidate>
             <div className={styles.formFields}>
-              {localizedFields.map((field) => <div key={field.id} className={styles.field} data-wide={field.wide}>
+              {localizedFields.map((field) => <div key={field.id} data-tour={field.id === "country" ? "enquiry" : undefined} className={styles.field} data-wide={field.wide}>
                 <label htmlFor={field.id}>{field.label}{field.required && <span className={styles.required}> *</span>}{!field.required && <span className={styles.optional}> {t("OPTIONAL", "FACOLTATIVO")}</span>}</label>
                 <input id={field.id} name={field.id} type={field.type ?? "text"} value={details[field.id]} onChange={(event) => updateField(field.id, event.target.value)} placeholder={field.placeholder} autoComplete={field.autoComplete} min={field.id === "desiredArrivalDate" ? localDate() : undefined} required={field.required} aria-invalid={!!errors[field.id]} aria-describedby={[field.helper && `${field.id}-help`, errors[field.id] && `${field.id}-error`].filter(Boolean).join(" ") || undefined} disabled={!ready || !items.length} />
                 {field.helper && <span id={`${field.id}-help`} className={styles.helper}>{field.helper}</span>}
@@ -147,14 +149,14 @@ export default function EnquiryExperience() {
               </div>)}
               <div className={`${styles.field} ${styles.notesField}`}>
                 <label htmlFor="notes">{t("Anything you’d like us to know?", "C’è qualcosa che vorresti dirci?")} <span className={styles.optional}>{t("OPTIONAL", "FACOLTATIVO")}</span></label>
-                <textarea id="notes" name="notes" rows={5} maxLength={2000} value={details.notes} onChange={(event) => updateField("notes", event.target.value)} placeholder={t("A special gift, your organization, a larger quantity, or a budget you’d like us to work with…", "Un regalo speciale, la tua organizzazione, una quantità maggiore o il budget che hai in mente…")} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? "notes-error" : undefined} disabled={!ready || !items.length} />
+                <textarea data-tour="notes" id="notes" name="notes" rows={5} maxLength={2000} value={details.notes} onChange={(event) => updateField("notes", event.target.value)} placeholder={t("A special gift, your organization, a larger quantity, or a budget you’d like us to work with…", "Un regalo speciale, la tua organizzazione, una quantità maggiore o il budget che hai in mente…")} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? "notes-error" : undefined} disabled={!ready || !items.length} />
                 {errors.notes && <span id="notes-error" className={styles.error}>{translateError(errors.notes, locale)}</span>}
               </div>
             </div>
             <div className={styles.sendArea}>
-              <div className={styles.sendNote}><CatSeal /><p>{t("A real person, a thoughtful reply, and a little studio care.", "Una persona vera, una risposta attenta e un po’ della cura del nostro studio.")}</p></div>
-              <button type="submit" disabled={!ready || !items.length} className={styles.primaryAction}>{t("Send Enquiry", "Invia la richiesta")} <span aria-hidden="true">↗</span></button>
-              <p className={styles.disclosure}>{t("Begin your personal studio consultation. We’ll review your collection, confirm availability, and prepare a custom quote with delivery and the next steps, all agreed together.", "Inizia la tua consulenza personale con lo studio. Rivedremo la collezione, confermeremo la disponibilità e prepareremo un preventivo su misura con consegna e prossimi passi, concordando tutto insieme.")}</p>
+              <div className={styles.sendNote}><CatSeal /><p>{t("Preview enquiry", "Anteprima richiesta")}</p></div>
+              <button type="submit" disabled={!ready || !items.length} className={styles.primaryAction}>{t("Preview enquiry", "Anteprima richiesta")} <span aria-hidden="true">↗</span></button>
+              <p className={styles.disclosure}>{t("Use sample details only. No messages, orders or payments are sent.", "Usa dati fittizi. Non verranno inviati messaggi, ordini o pagamenti.")}</p>
               <p className={styles.privacyNote}>{t("A little patience, a thoughtful reply. Your collection stays saved while we talk through the details.", "Un po’ di pazienza, una risposta attenta. La tua collezione resta salvata mentre definiamo insieme i dettagli.")}</p>
             </div>
           </form>
@@ -162,4 +164,24 @@ export default function EnquiryExperience() {
       </div>
     </>}
   </div>;
+}
+
+function DemoCheckout() {
+  const locale = useLocale();
+  const t = (en: string, it: string) => text(locale, en, it);
+  const [method, setMethod] = useState<"invoice" | "delivery">("invoice");
+  const [complete, setComplete] = useState(false);
+  return (
+    <div className={styles.demoCheckout} data-demo-checkout="">
+      <fieldset disabled={complete}>
+        <legend>{t("Simulate checkout", "Simula acquisto")}</legend>
+        <label><input type="radio" name="demo-payment" value="invoice" checked={method === "invoice"} onChange={() => setMethod("invoice")} />{t("Test invoice", "Fattura di prova")}</label>
+        <label><input type="radio" name="demo-payment" value="delivery" checked={method === "delivery"} onChange={() => setMethod("delivery")} />{t("Test payment on delivery", "Pagamento alla consegna simulato")}</label>
+      </fieldset>
+      {complete && <p role="status">{t("Simulation complete. No order was placed or payment taken.", "Simulazione completata. Nessun ordine o pagamento effettuato.")}</p>}
+      <button type="button" className={styles.primaryAction} onClick={() => setComplete(!complete)}>
+        {complete ? t("Start again", "Ricomincia") : t("Finish simulation", "Completa simulazione")}
+      </button>
+    </div>
+  );
 }

@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
 import { asLocale, pageAlternates, text } from "@/lib/locale";
-import { ShopGalleryView } from "@/components/ShopGallery";
+import { Suspense } from "react";
+import ShopGallery, { ShopGalleryView } from "@/components/ShopGallery";
 import { CatSeal, Sparkle } from "@/components/StudioMarks";
 import { getProductCards } from "@/lib/products";
 import styles from "./page.module.css";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const locale = asLocale((await params).locale); return { title: text(locale, "The Collection | CattoCraft", "La collezione | CattoCraft"), description: text(locale, "Meet our cat-inspired collection: curious companions and pieces with plenty of personality.", "Scopri la nostra collezione ispirata ai gatti: piccoli compagni curiosi e creazioni ricche di personalità."), alternates: pageAlternates("/shop", locale) }; }
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ category?: string | string[]; collection?: string | string[]; mood?: string | string[]; page?: string | string[] }> };
+type Props = { params: Promise<{ locale: string }> };
 
-export default async function ShopPage({ searchParams, params }: Props) {
+export default async function ShopPage({ params }: Props) {
   const locale = asLocale((await params).locale);
   const products = getProductCards(undefined, locale);
-  const query = await searchParams;
-  const category = typeof query.category === "string" ? query.category : "all";
-  const collection = typeof query.collection === "string" ? query.collection : "all";
-  const mood = typeof query.mood === "string" ? query.mood : "all";
-  const page = typeof query.page === "string" ? query.page : "1";
+
 
   return (
     <div className={styles.shop}>
@@ -36,7 +33,9 @@ export default async function ShopPage({ searchParams, params }: Props) {
         </aside>
       </header>
 
-      <ShopGalleryView locale={locale} products={products} category={category} collection={collection} mood={mood} page={page} />
+      <Suspense fallback={<ShopGalleryView locale={locale} products={products} />}>
+        <ShopGallery locale={locale} products={products} />
+      </Suspense>
 
       <section className={styles.ordering} aria-labelledby="ordering-heading">
         <div className={styles.orderingIntro}>

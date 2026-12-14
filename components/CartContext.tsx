@@ -3,9 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import type { CartProduct } from "@/lib/products";
 import { cartReducer, initialCartState, loadCart, persistCart, restoreCart, lineKey, CART_STORAGE_KEY, STORAGE_WARNING, type CartAction, type CartInput, type CartLine } from "@/lib/cart";
+import { ProductTour } from "./ProductTour";
+import { useLocale } from "./LocaleContext";
 import CartDrawer from "./CartDrawer";
 
 export type CartContextValue = {
+  tourTarget: string;
   catalog: CartProduct[];
   items: CartLine[]; count: number; ready: boolean; storageWarning: string; additionCount: number;
   addItem: (item: CartInput) => boolean;
@@ -70,10 +73,22 @@ export default function CartProvider({ children, catalog }: { children: ReactNod
   function removeItem(key: string) { commit({ type: "remove_item", key }); }
   function clearCart() { commit({ type: "clear_cart" }); }
 
-  const count = state.items.reduce((sum, item) => sum + item.quantity, 0);
+  const [tourTarget, setPreview] = useState("");
+  const preview = ["selection", "edit", "estimate", "enquiry", "notes", "reference"].includes(tourTarget);
+  const it = useLocale() === "it";
+  // The sample goes through the catalogue's normal validation, never dispatch or persistence.
+  const product = preview && catalog.find(p => p.slug === "marmalade-siesta");
+  const items = product ? cartReducer({ ...initialCartState, ready: true }, {
+    type: "add_item", product, item: {
+      productId: product.id, quantity: 1, selections: {},
+      notes: it ? "È un regalo. Si può aggiungere un biglietto?" : "It’s a gift. Could you include a card?"
+    }
+  }).items : state.items;
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <CartContext.Provider value={{ catalog, items: state.items, count, ready: state.ready, storageWarning: state.storageWarning, additionCount: state.additionCount, addItem, updateQuantity, removeItem, clearCart, openCart: () => setOpen(true) }}>
+    <CartContext.Provider value={{ tourTarget, catalog, items, count, ready: state.ready, storageWarning: state.storageWarning, additionCount: state.additionCount, addItem, updateQuantity, removeItem, clearCart, openCart: () => setOpen(true) }}>
       {children}
+      <ProductTour it={it} preview={setPreview} />
       <CartDrawer open={open} onClose={closeCart} items={state.items} catalog={catalog} onRemove={removeItem} onUpdateQuantity={updateQuantity} onClear={clearCart} warning={state.storageWarning} />
     </CartContext.Provider>
   );

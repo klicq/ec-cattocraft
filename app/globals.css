@@ -67,3 +67,25 @@ video {
   outline: 2px solid var(--color-deep-terracotta);
   outline-offset: 4px;
 }
+
+/* Match ExtraCompass's globe, language code and checked, native-language list. */
+.xt-language { display:flex; flex:none; align-items:center; color:inherit; }
+.xt-language button.xt-trigger { display:inline-flex; align-items:center; justify-content:center; gap:5px; background:none; border:0; padding:0 4px; color:inherit; cursor:pointer; font:600 13px/1.2 system-ui,sans-serif; min-height:44px; width:auto; }
+.xt-language:has(:popover-open) .xt-chevron { transform:rotate(180deg); }
+.xt-language .xt-options { position:fixed; inset:auto; margin:0; box-sizing:border-box; width:200px; overflow-y:auto; overscroll-behavior:contain; background:#faf9f5; color:#202625; padding:7px; border-radius:14px; box-shadow:0 14px 38px #1017192b; border:1px solid #1717101a; }
+.xt-language .xt-options button[lang] { display:flex; justify-content:space-between; align-items:center; width:100%; padding:8px 12px; border-radius:9px; min-height:44px; border:0; font:500 15px/1.3 system-ui,sans-serif; letter-spacing:normal; text-transform:none; background:transparent; color:inherit; cursor:pointer; }
+.xt-language .xt-options button[lang]:is(:hover,:focus-visible) {background:#17171010}
+.xt-language .xt-options button[aria-checked=true] {background:#202625; color:white}
+.xt-options button span {color:#ff945e}
+@media (max-width:600px) {
+ .xt-trigger svg:first-child {display:none}
+ .xt-language button.xt-trigger {min-width:44px;gap:2px;font-size:12px}
+}
+
+.demo-notice {
+  padding: 9px max(18px,4vw); background: #f3ebdf; color: #4e4032;
+  display: flex; justify-content: center; align-items: baseline; gap: 10px;
+  font: 500 12px/1.45 system-ui, sans-serif;
+}
+.demo-notice strong { white-space: nowrap; font-weight: 700; color: #704627; }
+@media print { .demo-notice { display:none } }

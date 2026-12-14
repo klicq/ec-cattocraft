@@ -71,3 +71,10 @@
 @media (max-width: 760px) { .hero { padding: 45px 0 38px; } .heroStamp { display: none; } .columns { grid-template-columns: 1fr; gap: 28px; } .review, .formPanel { padding: 29px; border-radius: 8px 55px 8px 8px; } .formPanel { border-radius: 55px 8px 8px 8px; } .progress { padding-block: 23px 31px; } .preview { grid-template-columns: 1fr; max-width: 550px; gap: 28px; padding: 31px; border-radius: 75px 8px 8px 8px; } .previewArt { max-width: 330px; margin-inline: auto; } }
 @media (max-width: 480px) { .page { width: 88%; padding-bottom: 65px; } .hero h1 { font-size: clamp(37px, 10vw, 49px); } .heroCopy > p:last-child { font-size: 12px; } .eyebrow { font-size: 8px; letter-spacing: .09em; } .eyebrow span { display: none; } .progress { justify-content: space-between; gap: 5px; font-size: 9px; } .progress b { display: block; margin: 2px 0 0; font-size: 8px; } .progressLine { flex: 1; max-width: 18px; } .review, .formPanel { padding: 24px 18px; } .formFields { grid-template-columns: 1fr; } .field { grid-column: 1 / -1; } .estimate div { font-size: 14px; } .preview { margin-top: 32px; padding: 23px; } }
 @media (prefers-reduced-motion: reduce) { .primaryAction, .field input, .field textarea { transition: none; } .primaryAction:hover:not(:disabled) { transform: none; } }
+
+.demoCheckout { display: grid; gap: 1rem; margin: 1.5rem 0; padding-block: 1.25rem; border-block: 1px solid #d8cbb8; }
+.demoCheckout fieldset { margin: 0; padding: 0; border: none; min-width: 0; }
+.demoCheckout legend { font-size: 1.15rem; font-weight: 600; margin-bottom: .7rem; }
+.demoCheckout label { display: flex; align-items: center; gap: .55rem; margin-block: .5rem; font-size: .95rem; cursor: pointer; }
+.demoCheckout label input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #5b523c; }
+.demoCheckout p { font-size: .95rem; line-height: 1.5; }

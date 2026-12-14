@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import CartProvider from "@/components/CartContext";
 import { getCartProducts } from "@/lib/products";
 import LocaleProvider from "@/components/LocaleContext";
-import { isLocale, text } from "@/lib/locale";
+import { isLocale, text, languages } from "@/lib/locale";
 import "@/styles/variables.css";
 import "../globals.css";
 
@@ -15,16 +15,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const language = isLocale(locale) ? locale : "en";
   const indexing = process.env.SITE_INDEXING_ENABLED === "true" && process.env.VERCEL_ENV !== "preview";
   return {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://commerce.extracompass.com")),
   title: "CattoCraft",
+  icons: { icon: "/catto.svg" },
   description: text(language, "Handmade art from a little studio with a resident cat.", "Piccole creazioni artigianali da un atelier con un gatto di casa."),
   robots: { index: indexing, follow: indexing },
   };
 }
 
-// English has concrete public routes; this segment only serves Italian.
+// English has concrete public routes; this segment serves all other languages.
 export const dynamicParams = false;
-export function generateStaticParams() { return [{ locale: "it" }]; }
+export function generateStaticParams() { return languages.filter(l=>l.code!=="en").map(({code})=>({locale:code})); }
 
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -36,6 +37,7 @@ export default async function RootLayout({ children, params }: { children: React
         <LocaleProvider locale={locale}>
         <CartProvider catalog={getCartProducts(locale)}>
         <Navbar />
+        <aside className="demo-notice"><strong>{text(locale, "Demo", "Demo")}</strong><span>{text(locale, "Use sample details only. No messages, orders or payments are sent.", "Usa dati fittizi. Non verranno inviati messaggi, ordini o pagamenti.")}</span></aside>
         <main id="main-content" className="site-content" tabIndex={-1}>{children}</main>
         <Footer locale={locale} />
         </CartProvider>

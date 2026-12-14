@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 import { getProducts } from "@/lib/products";
-import { localePath } from "@/lib/locale";
+import { localePath,languages } from "@/lib/locale";
+
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  const base = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://commerce.extracompass.com");
   const paths = ["/", "/shop", "/how-to-order", "/contact", ...getProducts().map(product => `/products/${product.slug}`)];
-  return paths.flatMap(path => (["en", "it"] as const).map(locale => ({
+  return paths.flatMap(path => languages.map(({code:locale}) => ({
     url: new URL(localePath(path, locale), base).href,
-    alternates: { languages: { en: new URL(localePath(path, "en"), base).href, it: new URL(localePath(path, "it"), base).href } },
+    alternates: { languages: Object.fromEntries(languages.map(({code})=>[code,new URL(localePath(path,code),base).href])) },
   })));
 }

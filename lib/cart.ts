@@ -36,10 +36,10 @@ function snapshotPrice(price: CartCatalogItem["price"]): CartPrice {
   }
   return { status: "on-enquiry", amount: null, currency: null };
 }
-export function formatCartPrice(price: CartPrice, locale: "en" | "it" = "en") {
-  if (price.status === "on-enquiry" || price.amount === null || !price.currency) return locale === "it" ? "Prezzo su richiesta" : "Price on enquiry";
-  const formatted = new Intl.NumberFormat(locale === "it" ? "it-IT" : "en", { style: "currency", currency: price.currency }).format(price.amount);
-  return `${price.status === "from" ? (locale === "it" ? "Da " : "From ") : ""}${formatted}`;
+export function formatCartPrice(price: CartPrice, locale: import("./locale").Locale = "en") {
+  if (price.status === "on-enquiry" || price.amount === null || !price.currency) return ({en:"Price on enquiry",it:"Prezzo su richiesta",fr:"Prix sur demande",pt:"Preço sob consulta",es:"Precio a consultar",de:"Preis auf Anfrage",nl:"Prijs op aanvraag",zh:"价格面议",ja:"価格はお問い合わせください",ru:"Цена по запросу",fil:"Magtanong para sa presyo",sv:"Pris på förfrågan"})[locale];
+  const formatted = new Intl.NumberFormat(locale, { style: "currency", currency: price.currency }).format(price.amount);
+  return `${price.status === "from" ? (({en:"From ",it:"Da ",fr:"À partir de ",pt:"A partir de ",es:"Desde ",de:"Ab ",nl:"Vanaf ",zh:"起价 ",ja:"最低価格 ",ru:"От ",fil:"Mula ",sv:"Från "})[locale]) : ""}${formatted}`;
 }
 
 // Refresh display snapshots from the catalog; stored prices and media are never authoritative.

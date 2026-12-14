@@ -134,7 +134,7 @@ export default async function HowToOrderPage({ params }: Props) {
           <ul className={styles.destinations} aria-label={t("Who we work with", "Per chi lavoriamo")}><li>{t("Homes", "Case")}</li><li>{t("Organizations", "Organizzazioni")}</li><li>{t("Schools", "Scuole")}</li><li>{t("Hospitals", "Ospedali")}</li></ul>
         </div>
         <figure className={styles.worldArt}><WorldMark /><figcaption>{t("from our little corner,", "dal nostro piccolo angolo,")}<br /><em>{t("to wherever you are.", "ovunque tu sia.")}</em></figcaption></figure>
-        <aside className={styles.projectNote}><Sparkle /><p><strong>{t("Planning for a group?", "Stai pensando a un ordine per un gruppo?")}</strong> {t("Include your organization, total quantities, destination, and preferred timing in the enquiry notes. We’ll take a personal look at the whole picture.", "Indica nelle note l'organizzazione, le quantità totali, la destinazione e le tempistiche desiderate. Valuteremo con cura l'intero progetto.")}</p></aside>
+        <aside data-tour="group" className={styles.projectNote}><Sparkle /><p><strong>{t("Planning for a group?", "Stai pensando a un ordine per un gruppo?")}</strong> {t("Include your organization, total quantities, destination, and preferred timing in the enquiry notes. We’ll take a personal look at the whole picture.", "Indica nelle note l'organizzazione, le quantità totali, la destinazione e le tempistiche desiderate. Valuteremo con cura l'intero progetto.")}</p></aside>
       </li>
 
       <li id="pricing" className={`${styles.step} ${styles.pricing}`}>
@@ -145,7 +145,7 @@ export default async function HowToOrderPage({ params }: Props) {
           <p>{t("Our clients come with different spaces, quantities, and budgets. We personally review and adjust the pricing for every enquiry, so your quote reflects the products and the scale of your particular order.", "Ogni cliente ha spazi, quantità e budget diversi. Valutiamo e adattiamo personalmente i prezzi per ogni richiesta, così il preventivo rispecchia i prodotti scelti e le dimensioni del tuo ordine.")}</p>
           <p>{t("That flexibility helps us offer the most affordable rates we can, especially for bulk and organizational orders. Share what you’re working towards, and we’ll work with you to make the numbers feel as considered as the art.", "Questa flessibilità ci aiuta a offrire le tariffe più accessibili possibili, soprattutto per ordini in quantità e per organizzazioni. Raccontaci il tuo obiettivo: cercheremo insieme prezzi curati quanto i nostri pezzi.")}</p>
         </div>
-        <aside className={styles.quoteArt} aria-label={t("What shapes your personal quote", "Cosa guida il tuo preventivo su misura")}>
+        <aside data-tour="quote" className={styles.quoteArt} aria-label={t("What shapes your personal quote", "Cosa guida il tuo preventivo su misura")}>
           <div className={styles.quoteHeader}><span>{t("FROM THE STUDIO DESK", "DALLA SCRIVANIA DELLO STUDIO")}</span><Sparkle /></div>
           <h3>{t("Made to fit", "Pensato per")}<br /><em>{t("your plans.", "i tuoi progetti.")}</em></h3>
           <ul><li><span>01</span> {t("Your chosen pieces", "I pezzi che hai scelto")}</li><li><span>02</span> {t("Your quantities", "Le tue quantità")}</li><li><span>03</span> {t("Your delivery needs", "Le esigenze di consegna")}</li><li><span>04</span> {t("Your budget & wishes", "Il tuo budget e i tuoi desideri")}</li></ul>
@@ -156,7 +156,7 @@ export default async function HowToOrderPage({ params }: Props) {
 
     <section className={styles.questions} aria-labelledby="questions-heading">
       <div className={styles.questionsIntro}><p className={styles.eyebrow}>{t("A FEW HELPFUL LITTLE DETAILS", "QUALCHE PICCOLO DETTAGLIO UTILE")}</p><h2 id="questions-heading">{t("Curious?", "Hai curiosità?")}<br /><em>{t("Good company.", "Sei in buona compagnia.")}</em></h2><SleepingCat /><p>{t("We have a soft spot for questions.", "Abbiamo un debole per le domande.")}</p></div>
-      <div className={styles.answers}>{questions.map(({ question, answer }) => <details key={question} className={styles.answer}><summary>{question}<span className={styles.plus} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
+      <div className={styles.answers}>{questions.map(({ question, answer }) => <details data-tour="faq" key={question} className={styles.answer}><summary>{question}<span className={styles.plus} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
     </section>
 
     <section className={styles.invitation} aria-labelledby="invitation-heading">

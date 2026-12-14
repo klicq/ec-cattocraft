@@ -1,3 +1,9 @@
+## ExtraCompass demo
+
+Use Node `22.23.4` and `npm ci --include=dev`. Run `npm test`, `npm run lint` and `npm run build`. The build exports `out/` and handles the Next.js segment names used on Windows. Run `npm start` to serve this export locally. In another terminal run `npm run check:production`. Use the browser to check collection filters, paging, cart persistence and both simulated payment choices. Messages remain local previews. This showcase has no live sales, payments, email or production customer data. Search indexing stays disabled.
+
+The Cloudflare target is `ec-cattocraft`. The original hosting notes below and `check:server` cover the previous Next server.
+
 **CattoCraft: a little art studio with a resident cat**
 
 **1. Brand direction and design language**
@@ -579,7 +585,7 @@ A customer must be able to browse on a phone, choose product options, refresh wi
 - The active catalog contains **67 pieces**. Product IDs and image mappings remain stable; removed entries are not automatically restored from asset folders.
 - Material details use **Artisan Casting Plaster / Gypsum Composite**. Making notes distinguish the solvent-free, non-toxic casting mix from individually confirmed paints and finishes, describe room-temperature casting, and explain practical reuse of offcuts.
 - Dimensions are **approximate miniature guides around 5 × 3 × 3 inches**, varied by piece and clearly labeled indicative. They are not measured manufacturing specifications. Final dimensions are confirmed with an enquiry, alongside the invitation: **“Tell us about the spot you have in mind.”**
-- English URLs stay unchanged; Italian uses **`/it`**. English pages have concrete routes in **`app/(english)`**; Italian pages use **`app/[locale]`** with the generated `it` locale. Both reuse the studio shell and localized page components, and English links no longer depend on internal rewrites. **`data/products.it.json`** supplies Italian product stories keyed by stable IDs. The flag dropdown offers **English** and **Italiano**, preserves the current route and filters, and the same saved cart works in both languages. Existing browser cart keys remain stable across the CattoCraft rebrand.
+- English URLs stay unchanged. The other 11 languages use the URL prefixes in `lib/locale.ts`. Next.js generates the localized routes from `app/[locale]`. English routes in `app/(english)` reuse the studio shell and localized page components, and English links no longer depend on internal rewrites. **`data/products.it.json`** supplies Italian product stories keyed by stable IDs. The flag dropdown offers **English** and **Italiano**, preserves the current route and filters, and the same saved cart works in both languages. Existing browser cart keys remain stable across the CattoCraft rebrand.
 - Versioned product images use long-lived caching. The catalog stays paginated at 24 cards; large zoom images are mounted on inspection.
 - **Contact and enquiry forms remain mock submissions.** They show finished-looking confirmations; data stays in browser memory, with development-only console logging. Real inbox delivery is required before accepting customer enquiries. Search indexing defaults to disabled during review.
 
@@ -587,4 +593,4 @@ Read [the performance report](docs/performance-report.md) for measured delivery 
 
 For the first public website review, follow [GitHub → Vercel: get CattoCraft online](docs/github-vercel-first-deployment.md). A private source repository can serve a publicly viewable Vercel site. This first deployment uses mock forms and disabled search indexing; the full business launch follows later.
 
-With a production server running, `npm.cmd run check:production -- http://localhost:3000` verifies both languages, all active product routes, pagination, image optimization, and cache headers. This is an HTTP check; it does not measure browser Web Vitals.
+With a production server running, `npm.cmd run check:production -- http://localhost:3000` verifies all 12 languages, all active product routes, pagination, image optimization, and cache headers. This is an HTTP check; it does not measure browser Web Vitals.

@@ -58,7 +58,25 @@ const localizedProducts: Product[] = products.map(product => {
     included: ['Ti confermeremo la creazione e gli eventuali accessori inclusi nel tuo preventivo personale.'],
   };
 });
-export function getProducts(locale: Locale = "en") { return locale === "it" ? localizedProducts : products; }
+import catalogMessages from './catalog-translations.json';
+const catalog: Partial<Record<Locale,Record<string,string>>> = catalogMessages;
+const collections = new Map<Locale,Product[]>([['en',products],['it',localizedProducts]]);
+export function getProducts(locale: Locale = 'en') {
+  const cached = collections.get(locale);
+  if(cached) return cached;
+  const tr = (s:string) => catalog[locale]?.[s] ?? text(locale,s,s);
+  const translated = products.map(p=>({
+    ...p, category:{...p.category,name:tr(p.category.name)},
+    shortDescription:tr(p.shortDescription),description:tr(p.description),
+    materials:p.materials.map(tr),tagLabels:p.tags.map(tr),
+    sustainability:{formulation:tr(p.sustainability.formulation),process:tr(p.sustainability.process),waste:tr(p.sustainability.waste),scope:tr(p.sustainability.scope)},
+    images:p.images.map(img=>({...img,alt:tr(img.alt)})),display:{...p.display,note:tr(p.display.note)},
+    customization:{...p.customization,notes:tr(p.customization.notes)},care:tr(p.care),leadTime:tr(p.leadTime),
+    options:p.options.map(o=>({...o,label:tr(o.label),values:o.values.map(v=>({...v,label:tr(v.label)}))})),included:p.included.map(tr)
+  }));
+  collections.set(locale,translated);
+  return translated;
+}
 export function getProduct(slug: string, locale: Locale = "en") { return getProducts(locale).find(product => product.slug === slug); }
 export function getCartProducts(locale: Locale = "en"): CartProduct[] {
   return getProducts(locale).map(product => {
@@ -73,7 +91,7 @@ export type ProductCardData = Pick<Product, "id" | "slug" | "name" | "category" 
 };
 // Keep full stories and future galleries out of the shop's client payload.
 export function getProductCards(selection: Product[] = products, locale: Locale = "en"): ProductCardData[] {
-  const chosen = locale === "it" ? selection.map(product => getProduct(product.slug, locale) ?? product) : selection;
+  const chosen = locale !== "en" ? selection.map(product => getProduct(product.slug, locale) ?? product) : selection;
   return chosen.map((product) => ({
     id: product.id, slug: product.slug, name: product.name, category: product.category,
     tags: product.tags, shortDescription: product.shortDescription, availability: product.availability,
